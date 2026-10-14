@@ -43,7 +43,7 @@ def tables(url: str) -> set[str]:
 
 @needs_db
 def test_migrating_an_empty_db_creates_the_tables_and_a_hypertable(empty_db: str) -> None:
-    db.upgrade(empty_db)
+    db.upgrade(empty_db, "0001")
 
     assert tables(empty_db) == {"licence", "series", "observation"}
     with psycopg.connect(empty_db) as conn:
@@ -108,10 +108,10 @@ def test_observations_cannot_be_updated(empty_db: str) -> None:
 
 @needs_db
 def test_downgrade_then_upgrade_round_trips(empty_db: str) -> None:
-    db.upgrade(empty_db)
+    db.upgrade(empty_db, "0001")
     db.downgrade(empty_db, "base")
 
     assert tables(empty_db) == set()
 
-    db.upgrade(empty_db)
+    db.upgrade(empty_db, "0001")
     assert tables(empty_db) == {"licence", "series", "observation"}
