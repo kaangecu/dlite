@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.12.*"
 resolution-markers = [
     "platform_machine == 'ARM64' and sys_platform == 'win32'",
@@ -349,6 +349,7 @@ name = "dl-data"
 version = "0.0.0"
 source = { editable = "packages/dl_data" }
 dependencies = [
+    { name = "alembic" },
     { name = "dagster" },
     { name = "duckdb" },
     { name = "pandas" },
@@ -356,10 +357,12 @@ dependencies = [
     { name = "psycopg", extra = ["binary"] },
     { name = "pyarrow" },
     { name = "pydantic" },
+    { name = "sqlalchemy" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "alembic", specifier = ">=1.20" },
     { name = "dagster", specifier = ">=1.11" },
     { name = "duckdb", specifier = ">=1.4" },
     { name = "pandas", specifier = ">=2.3" },
@@ -367,6 +370,7 @@ requires-dist = [
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
     { name = "pyarrow", specifier = ">=21" },
     { name = "pydantic", specifier = ">=2.11" },
+    { name = "sqlalchemy", specifier = ">=2.1" },
 ]
 
 [[package]]
