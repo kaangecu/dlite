@@ -25,4 +25,5 @@ Each row says what was decided, why, and where it landed. Todos are open follow-
 - [ ] **Install OrbStack**: `brew install --cask orbstack`, open it once, then `make db-up` (user, on the Mac).
 - [ ] **Ask the TSOs for permission** to reuse regelleistung.net FCR/aFRR results in client studies (user sends; contact via the imprint above). Flip the licence row once granted in writing.
 - [ ] **Record ENTSO-E fixtures** for 2025-10-08 (user, command in the #16 thread).
+- [ ] Low priority: **versioned raw partitions** (`raw/<source>/<series>/date=…/fetched_at=…/data.parquet`) so SMARD's after-the-fact load revisions are kept; today the raw lake keeps one immutable file per day (#6). The curated side already handles revisions (#11, PR #55).
 - [ ] Optional: import-linter `forbidden` contract for `highspy` instead of the AST test (#41, needs a `pyproject.toml` edit); `types-PyYAML` instead of two `type: ignore` (#44, #46).
