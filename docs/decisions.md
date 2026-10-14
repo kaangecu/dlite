@@ -1,0 +1,23 @@
+# Decisions and todos
+
+Decisions the user made outside SPEC.md (SPEC.md keeps the architecture decisions). Newest first.
+Each row says what was decided, why, and where it landed. Todos are open follow-ups from those decisions.
+
+## Decisions
+
+| Date | Topic | Decision | Why | Landed in |
+| --- | --- | --- | --- | --- |
+| 2026-10-14 | ENTSO-E fixtures (#16) | The user records the test fixtures locally with a one-off command; the agent never reads `.env` or the token | Recording needs the API token; secrets stay out of agent sessions and logs | user's terminal, then #16 |
+| 2026-10-14 | regelleistung.net data (#20, #22) | Ingest with a restrictive licence row: `redistribute=false`, `show_to_customer=false`, `ml_training=false`, attribution required; ask the TSOs for written permission in parallel | The site has no open data licence; its imprint requires the German TSOs' prior written permission to reproduce its contents (https://www.regelleistung.net/en-us/Imprint) | #20 |
+| 2026-10-14 | xlsx reader (#20) | Add `openpyxl` as a dependency of `dl-data` | regelleistung.net downloads are .xlsx only; openpyxl (MIT) is the reader pandas uses | #20 |
+| 2026-10-14 | Local database (#9 #10 #11 #12 #17 #27) | Install OrbStack on the founder Mac so `make db-up` runs the existing docker-compose TimescaleDB | No container runtime or Postgres on the Mac; DB tickets need it for their slow tests | user installs |
+| 2026-10-14 | Dagster local dev (#24) | Add dev dependency `dagster-webserver==1.13.26` and `make dagster-dev` | `dagster dev` does not start without the webserver package | PR #42 |
+
+## Todos
+
+- [ ] **CI database service**: add a `timescale/timescaledb:2.22.1-pg17` service and `DATABASE_URL` to `.github/workflows/ci.yml` so `@pytest.mark.slow` DB tests run on every PR. Ask-gated (CI edit). Until then DB tests only run locally.
+- [ ] **Install OrbStack**: `brew install --cask orbstack`, open it once, then `make db-up` (user, on the Mac).
+- [ ] **Ask the TSOs for permission** to reuse regelleistung.net FCR/aFRR results in client studies (user sends; contact via the imprint above). Flip the licence row once granted in writing.
+- [ ] **Record ENTSO-E fixtures** for 2025-10-08 (user, command in the #16 thread).
+- [ ] **Weather source for #25** (SPEC open question): recommended ECMWF open data (IFS/AIFS 0.25°, CC BY 4.0, https://www.ecmwf.int/en/forecasts/datasets/open-data) over DWD ICON-EU for M0. Awaiting the user.
+- [ ] Optional: import-linter `forbidden` contract for `highspy` instead of the AST test (#41, needs a `pyproject.toml` edit); `types-PyYAML` instead of two `type: ignore` (#44, #46).
