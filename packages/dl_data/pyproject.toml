@@ -3,7 +3,16 @@ name = "dl-data"
 version = "0.0.0"
 description = "Ingestion assets, schemas, licences and provenance."
 requires-python = ">=3.12,<3.13"
-dependencies = ["dagster>=1.11", "pandera>=0.26", "pandas>=2.3", "pyarrow>=21", "duckdb>=1.4", "psycopg[binary]>=3.2", "pydantic>=2.11"]
+dependencies = [
+    "dagster>=1.11",
+    "pandera>=0.26",
+    "pandas>=2.3",
+    "pyarrow>=21",
+    "duckdb>=1.4",
+    "psycopg[binary]>=3.2",
+    "pydantic>=2.11",
+    "openpyxl>=3.1.5",
+]
 
 [build-system]
 requires = ["hatchling"]
