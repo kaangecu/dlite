@@ -1,0 +1,3 @@
+# Throwaway fake credentials for the gitleaks proof (ticket #1). Never merge.
+aws_access_key_id = AKIAVUIELKH25INDNIIM
+aws_secret_access_key = +MD6Op5JREjGFPEjXZnFRDTHpoZuHGSLq4+xPqCL
