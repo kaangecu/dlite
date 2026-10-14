@@ -1,4 +1,4 @@
-.PHONY: install check fmt lint typecheck imports test db-up db-down
+.PHONY: install check fmt lint typecheck imports test db-up db-down dagster-dev
 
 install:
 	uv sync --frozen
@@ -23,3 +23,6 @@ db-up:
 
 db-down:
 	docker compose down
+
+dagster-dev:
+	DAGSTER_HOME=$${DAGSTER_HOME:-$(CURDIR)/.dagster} uv run --frozen dagster dev -m dl_data.definitions
