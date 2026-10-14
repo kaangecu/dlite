@@ -30,7 +30,7 @@ FILTERS = {"price": 4169, "load": 410}
 UNITS = {"price": "EUR/MWh", "load": "MW"}
 # SMARD reports load as energy per quarter-hour (MWh); x4 gives the mean power (MW).
 TO_UNIT = {"price": 1.0, "load": 4.0}
-# SDAC harmonised min/max clearing price, ACER Decision 01/2023 (HMMCP methodology).
+# SDAC reference harmonised min/max clearing price, ACER Decision 02/2026 Annex I Art. 3.
 VALUE_CHECKS = {"price": [pa.Check.in_range(-500.0, 4000.0)], "load": [pa.Check.ge(0.0)]}
 BERLIN = ZoneInfo("Europe/Berlin")
 
