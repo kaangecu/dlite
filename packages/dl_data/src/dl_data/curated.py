@@ -62,3 +62,41 @@ def read_series(
     for column in ("valid_from", "issued_at"):
         frame[column] = pd.to_datetime(frame[column], utc=True)
     return frame
+
+
+def ensure_series(
+    conn: psycopg.Connection, name: str, source: str, unit: str, licence_id: str
+) -> int:
+    """The id of series `name`, created on first use."""
+    conn.execute(
+        "INSERT INTO series (name, source, unit, licence_id) VALUES (%s, %s, %s, %s) "
+        "ON CONFLICT (name) DO NOTHING",
+        [name, source, unit, licence_id],
+    )
+    row = conn.execute("SELECT series_id FROM series WHERE name = %s", [name]).fetchone()
+    conn.commit()
+    if row is None:  # unreachable: the row was inserted or already existed
+        raise LookupError(f"series {name!r} not found after insert")
+    return int(row[0])
+
+
+def curate_frame(
+    conn: psycopg.Connection,
+    series_id: int,
+    frame: pd.DataFrame,
+    *,
+    issued_at: datetime,
+    ingest_run_id: str,
+) -> int:
+    """Write only the values that are new or changed as known at `issued_at`; returns the count.
+
+    Re-curating identical data writes nothing; a revision adds rows with the later issue.
+    """
+    start = frame["valid_from"].min()
+    end = frame["valid_from"].max() + pd.Timedelta(microseconds=1)
+    known = read_series(conn, series_id, start, end, as_of=issued_at).set_index("valid_from")
+    incoming = frame.set_index("valid_from")["value"]
+    changed = incoming[incoming.ne(known["value"].reindex(incoming.index))]
+    return write_observations(
+        conn, series_id, changed.reset_index(), issued_at=issued_at, ingest_run_id=ingest_run_id
+    )

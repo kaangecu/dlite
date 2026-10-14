@@ -8,7 +8,12 @@ import logging
 
 import dagster as dg
 
-from dl_data.assets import smard_day_ahead_price, smard_load
+from dl_data.assets import (
+    smard_day_ahead_price,
+    smard_day_ahead_price_curated,
+    smard_load,
+    smard_load_curated,
+)
 from dl_data.resources import DatabaseResource, LakeResource
 from dl_data.sources import smard
 
@@ -31,7 +36,7 @@ def log_failed_runs(context: dg.RunFailureSensorContext) -> None:
 
 
 defs = dg.Definitions(
-    assets=[smard_day_ahead_price, smard_load],
+    assets=[smard_day_ahead_price, smard_load, smard_day_ahead_price_curated, smard_load_curated],
     sensors=[log_failed_runs],
     resources={
         "lake": LakeResource(lake_dir=dg.EnvVar("DLITE_LAKE_DIR")),
