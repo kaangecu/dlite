@@ -5,27 +5,16 @@ definitions load without any env set. Assets register here as each source lands.
 """
 
 import logging
-from pathlib import Path
 
 import dagster as dg
 
+from dl_data.assets import smard_day_ahead_price, smard_load
+from dl_data.resources import DatabaseResource, LakeResource
+from dl_data.sources import smard
+
+__all__ = ["DatabaseResource", "LakeResource", "defs", "log_failed_runs"]
+
 log = logging.getLogger(__name__)
-
-
-class LakeResource(dg.ConfigurableResource["LakeResource"]):
-    """Root of the raw lake."""
-
-    lake_dir: str
-
-    @property
-    def path(self) -> Path:
-        return Path(self.lake_dir)
-
-
-class DatabaseResource(dg.ConfigurableResource["DatabaseResource"]):
-    """Curated store (Postgres + TimescaleDB) connection string."""
-
-    url: str
 
 
 @dg.run_failure_sensor
@@ -42,10 +31,11 @@ def log_failed_runs(context: dg.RunFailureSensorContext) -> None:
 
 
 defs = dg.Definitions(
-    assets=[],
+    assets=[smard_day_ahead_price, smard_load],
     sensors=[log_failed_runs],
     resources={
         "lake": LakeResource(lake_dir=dg.EnvVar("DLITE_LAKE_DIR")),
         "database": DatabaseResource(url=dg.EnvVar("DATABASE_URL")),
+        "smard_api": smard.get_json,
     },
 )
