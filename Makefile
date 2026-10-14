@@ -1,4 +1,4 @@
-.PHONY: install check fmt lint typecheck imports test db-up db-down migrate
+.PHONY: install check fmt lint typecheck imports test db-up db-down migrate dagster-dev
 
 install:
 	uv sync --frozen
@@ -26,3 +26,6 @@ db-down:
 
 migrate:
 	uv run --frozen python -m dl_data.db upgrade
+
+dagster-dev:
+	DAGSTER_HOME=$${DAGSTER_HOME:-$(CURDIR)/.dagster} uv run --frozen dagster dev -m dl_data.definitions
