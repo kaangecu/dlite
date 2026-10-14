@@ -41,8 +41,9 @@ self-serve revenue tool and short-term forecasts on the same core.
 - 2026-10-14 Modular monolith; import-linter enforces data < grid < model < revenue < studies.
 - 2026-10-14 EU hosting (Hetzner DE; Scaleway/OVH as alternative), managed Postgres, rented solver boxes.
 - 2026-10-14 Quarto + Excel annex for reports; Streamlit only as an internal viewer.
+- 2026-10-14 Weather archive source for M0: ECMWF open data (IFS/AIFS 0.25°, CC BY 4.0) — one source covers DE-LU and every neighbour zone; DWD ICON-EU later if resolution matters.
 
 ## Open questions
 - Which managed Postgres in the EU supports TimescaleDB (Hetzner has none; Scaleway, Aiven, Timescale Cloud EU)?
-- Weather archive source and retention: ECMWF open data vs DWD, and zone aggregates vs grids.
+- Weather archive retention, and zone aggregates vs grids.
 - Golden-metric tolerances: who sets them and how tight before the first study.
