@@ -42,6 +42,10 @@ docs/method/      bank-facing method note, rendered from code
 - `setup/claude-user-settings.json`: user-scope safety settings to merge into
   `~/.claude/settings.json` on each developer machine (bypass mode off, sandbox on, narrow
   network allowlist). Sandbox and bypass keys are only honoured at user scope.
+- Plugin: [ponytail](https://github.com/DietrichGebert/ponytail) v5.2.0 (commit
+  `2961b52f`, MIT), enabled for the project from day 1. Its SessionStart hook injects
+  YAGNI rules and needs `node` on PATH. Pinned by tag in `.claude/settings.json`; review the
+  diff before bumping. Keep it only if the task log shows lower cost at equal quality.
 - CI (`.github/workflows/ci.yml`): `make check`, gitleaks, pip-audit plus new-package
   warnings, Semgrep SAST, PR size warning. Actions are pinned to commit SHAs.
 
