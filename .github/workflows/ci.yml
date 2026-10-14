@@ -1,0 +1,99 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          enable-cache: true
+      - name: Lockfile is up to date
+        run: uv lock --check
+      - name: Install (frozen)
+        run: uv sync --frozen
+      # pytest exits 5 when no tests are collected, so an empty suite fails here.
+      - name: make check
+        run: make check
+
+  secret-scan:
+    name: secret-scan
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependencies:
+    name: dependencies
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+      - name: Known vulnerabilities (pip-audit)
+        run: |
+          uv export --frozen --all-packages --no-emit-workspace --no-hashes -o /tmp/req.txt
+          uvx pip-audit==2.10.1 -r /tmp/req.txt --strict
+      - name: Flag new package names (warn only)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          names() { grep -E '^name = ' "$1" | sort -u; }
+          git show "origin/${BASE_REF}:uv.lock" > /tmp/base.lock 2>/dev/null || : > /tmp/base.lock
+          new=$(comm -13 <(names /tmp/base.lock) <(names uv.lock) | sed 's/name = //')
+          if [ -n "$new" ]; then
+            echo "::warning title=New dependencies::Check these package names are intended: $(echo $new | tr '\n' ' ')"
+          fi
+
+  sast:
+    name: sast
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+      - name: Semgrep (high severity blocks)
+        run: uvx semgrep==1.180.0 scan --config p/python --config p/github-actions --severity ERROR --error --metrics off
+
+  diff-size:
+    name: diff-size (warn only)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Warn above 300 changed lines
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          n=$(git diff --numstat "origin/${BASE_REF}...HEAD" -- . ':!uv.lock' | awk '{s+=$1+$2} END {print s+0}')
+          echo "Changed lines (excluding uv.lock): $n"
+          if [ "$n" -gt 300 ]; then echo "::warning title=Large PR::$n changed lines; aim for under 300"; fi

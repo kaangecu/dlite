@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(make check)",
+      "Bash(make test*)",
+      "Bash(make fmt)",
+      "Bash(make install)",
+      "Bash(uv run --frozen pytest *)",
+      "Bash(uv run --frozen ruff *)",
+      "Bash(uv run --frozen mypy*)",
+      "Bash(uv run --frozen lint-imports*)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(gh pr view*)",
+      "Bash(gh pr checks*)",
+      "Bash(gh issue view*)",
+      "Bash(gh issue list*)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(uv add *)",
+      "Bash(uv remove *)",
+      "Bash(uv lock*)",
+      "Bash(uv pip *)",
+      "Bash(pip *)",
+      "Bash(pip3 *)",
+      "Bash(docker *)",
+      "Bash(gh pr create*)",
+      "Bash(gh pr merge*)",
+      "Edit(.github/**)",
+      "Edit(.claude/**)",
+      "Edit(**/tests/**)",
+      "Edit(backtests/golden/**)",
+      "Edit(infra/**)",
+      "Edit(Makefile)",
+      "Edit(**/pyproject.toml)",
+      "Write(.github/**)",
+      "Write(.claude/**)",
+      "Write(**/tests/**)",
+      "Write(backtests/golden/**)",
+      "Write(infra/**)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(secrets/**)",
+      "Bash(cat .env*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git commit *--no-verify*)",
+      "Bash(rm -rf *)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/session-start.sh" }]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format.sh" }]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/stop-check.sh", "timeout": 600 }]
+      }
+    ]
+  }
+}

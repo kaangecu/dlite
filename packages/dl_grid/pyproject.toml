@@ -1,0 +1,13 @@
+[project]
+name = "dl-grid"
+version = "0.0.0"
+description = "Plant and grid database builders."
+requires-python = ">=3.12,<3.13"
+dependencies = ["dl-data", "pandas>=2.3"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dl_grid"]

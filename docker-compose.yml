@@ -1,0 +1,14 @@
+# Local dev database only. Never point this at production.
+services:
+  db:
+    image: timescale/timescaledb:2.22.1-pg17
+    environment:
+      POSTGRES_USER: dlite
+      POSTGRES_PASSWORD: dlite
+      POSTGRES_DB: dlite
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - dlite-db:/var/lib/postgresql/data
+volumes:
+  dlite-db:

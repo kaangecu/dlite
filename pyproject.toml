@@ -1,0 +1,61 @@
+[project]
+name = "dlite"
+version = "0.0.0"
+description = "D-lite: German fundamental power market model, revenue studies and forecasts"
+requires-python = ">=3.12,<3.13"
+dependencies = ["dl-data", "dl-grid", "dl-model", "dl-revenue", "dl-studies"]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+dl-data = { workspace = true }
+dl-grid = { workspace = true }
+dl-model = { workspace = true }
+dl-revenue = { workspace = true }
+dl-studies = { workspace = true }
+
+[dependency-groups]
+dev = [
+  "ruff>=0.14",
+  "mypy>=1.18",
+  "pytest>=8.4",
+  "import-linter>=2.5",
+  "pandas-stubs",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "PT", "SIM", "RUF"]
+ignore = []
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["dl_data", "dl_grid", "dl_model", "dl_revenue", "dl_studies"]
+
+[[tool.mypy.overrides]]
+module = ["pypsa.*", "linopy.*", "highspy.*", "pandera.*", "dagster.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["packages"]
+addopts = "-ra --strict-markers --import-mode=importlib"
+markers = ["slow: solver or database tests (run in CI, skip with -m 'not slow')"]
+
+[tool.importlinter]
+root_packages = ["dl_data", "dl_grid", "dl_model", "dl_revenue", "dl_studies"]
+
+[[tool.importlinter.contracts]]
+name = "Modules depend downwards only: studies > revenue > model > grid > data"
+type = "layers"
+layers = ["dl_studies", "dl_revenue", "dl_model", "dl_grid", "dl_data"]
