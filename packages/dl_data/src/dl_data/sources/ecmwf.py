@@ -39,18 +39,26 @@ _GRID = json.loads(ZONE_CELLS.read_text())["grid"]
 LAT_MIN, LAT_MAX = _GRID["lat"]
 LON_MIN, LON_MAX = _GRID["lon"]
 USER_AGENT = "dlite/0.0 (+https://github.com/kaangecu/dlite)"
-RETRIES = 4  # waits 1, 2, 4, 8 s
+RETRIES = 6  # waits 1, 2, 4, 8, 16, 32 s (each capped at MAX_BACKOFF_S)
+MAX_BACKOFF_S = 60.0
+MIN_INTERVAL_S = 0.5  # at most ~2 requests/s: the mirrors throttle bursts
+_last_request = float("-inf")
 
 type RangeGetter = Callable[[str, tuple[int, int] | None], bytes]
 
 
 def get_range(url: str, byte_range: tuple[int, int] | None = None) -> bytes:
-    """GET (optionally one byte range); backs off on 429/503 as the mirrors ask clients to."""
+    """GET (optionally one byte range), paced to ~2 requests/s; backs off on 429/503."""
+    global _last_request  # one process-wide pace for both mirrors
     headers = {"User-Agent": USER_AGENT}
     if byte_range is not None:
         headers["Range"] = f"bytes={byte_range[0]}-{byte_range[1]}"
     request = urllib.request.Request(url, headers=headers)  # noqa: S310 (fixed https mirrors)
     for attempt in range(RETRIES + 1):
+        wait = MIN_INTERVAL_S - (time.monotonic() - _last_request)
+        if wait > 0:
+            time.sleep(wait)
+        _last_request = time.monotonic()
         try:
             with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310
                 return bytes(response.read())
@@ -58,7 +66,8 @@ def get_range(url: str, byte_range: tuple[int, int] | None = None) -> bytes:
             if err.code not in (429, 503) or attempt == RETRIES:
                 raise
             retry_after = err.headers.get("Retry-After") if err.headers else None
-            time.sleep(float(retry_after) if retry_after else 2.0**attempt)
+            time.sleep(min(float(retry_after) if retry_after else 2.0**attempt, MAX_BACKOFF_S))
+            _last_request = float("-inf")  # the backoff already spaced the next request
     raise AssertionError("unreachable")
 
 
