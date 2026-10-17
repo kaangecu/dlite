@@ -25,6 +25,7 @@ dev = [
   "pytest>=8.4",
   "import-linter>=2.5",
   "pandas-stubs",
+  "dagster-webserver==1.13.26",
 ]
 
 [tool.ruff]
