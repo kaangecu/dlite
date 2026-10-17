@@ -7,10 +7,10 @@ import dagster as dg
 import pandas as pd
 import psycopg
 
-from dl_data import curated
+from dl_data import contracts, curated
 from dl_data import lake as raw_lake
 from dl_data.resources import DatabaseResource, LakeResource
-from dl_data.sources import smard
+from dl_data.sources import ecmwf, smard
 
 # DE-LU bidding zone (and SMARD's DE-LU series) start on 2018-10-01.
 SMARD_DAYS = dg.DailyPartitionsDefinition(start_date="2018-10-01", timezone="Europe/Berlin")
@@ -78,3 +78,46 @@ def _smard_curated_asset(raw: dg.AssetsDefinition, series: str) -> dg.AssetsDefi
 
 smard_day_ahead_price_curated = _smard_curated_asset(smard_day_ahead_price, "price")
 smard_load_curated = _smard_curated_asset(smard_load, "load")
+
+
+# ECMWF 00z runs, archived from the project start. end_offset=1 makes today's run a partition.
+ECMWF_DAYS = dg.DailyPartitionsDefinition(start_date="2026-10-14", end_offset=1)
+
+
+@dg.asset(partitions_def=ECMWF_DAYS, group_name="weather")
+def ecmwf_ifs_forecast(
+    context: dg.AssetExecutionContext,
+    lake: LakeResource,
+    ecmwf_api: dg.ResourceParam[ecmwf.RangeGetter],
+) -> dg.MaterializeResult:  # type: ignore[type-arg]
+    """The day's 00z IFS run: Europe-cropped fields and zone means, both immutable partitions."""
+    day = date.fromisoformat(context.partition_key)
+    run = ecmwf.fetch_run(day, get=ecmwf_api, steps=ecmwf.STEPS)
+    means = contracts.validate(ecmwf.zone_means(run), ecmwf.schema(ecmwf.STEPS), f"ecmwf {day}")
+    fetched_at = datetime.now(UTC)
+    for series, frame in (("ifs_europe_fields", run.fields), ("ifs_zone_means", means)):
+        raw_lake.write_partition(
+            lake.path,
+            source="ecmwf",
+            series=series,
+            day=day,
+            frame=frame,
+            source_url=run.source_url,
+            licence_id=ecmwf.LICENCE_ID,
+            fetched_at=fetched_at,
+        )
+    return dg.MaterializeResult(
+        metadata={
+            "issued_at": str(run.run_time),
+            "field_rows": len(run.fields),
+            "zone_rows": len(means),
+            "source_url": run.source_url,
+        }
+    )
+
+
+ecmwf_daily_job = dg.define_asset_job("ecmwf_daily", selection=[ecmwf_ifs_forecast])
+# ECMWF finishes disseminating the 00z run around 07:34 UTC; open data follows. 09:00 leaves margin.
+ecmwf_daily_schedule = dg.build_schedule_from_partitioned_job(
+    ecmwf_daily_job, hour_of_day=9, minute_of_hour=0
+)
