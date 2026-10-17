@@ -16,7 +16,7 @@ class ContractError(ValueError):
     """An ingested table broke its data contract; nothing was written."""
 
 
-def _is_utc(s: pd.Series) -> bool:
+def is_utc(s: pd.Series) -> bool:
     return isinstance(s.dtype, pd.DatetimeTZDtype) and str(s.dtype.tz) == "UTC"
 
 
@@ -28,14 +28,14 @@ def timeseries_schema(
     def covers(df: pd.DataFrame) -> bool:
         try:
             return len(df) == len(expected) and bool((df["valid_from"] == expected).all())
-        except TypeError:  # naive timestamps cannot be compared; _is_utc reports them
+        except TypeError:  # naive timestamps cannot be compared; is_utc reports them
             return False
 
     return pa.DataFrameSchema(
         {
             "valid_from": pa.Column(
                 checks=[
-                    pa.Check(_is_utc, error="valid_from must be tz-aware UTC"),
+                    pa.Check(is_utc, error="valid_from must be tz-aware UTC"),
                     pa.Check(lambda s: s.is_monotonic_increasing, error="must be increasing"),
                 ],
                 unique=True,
