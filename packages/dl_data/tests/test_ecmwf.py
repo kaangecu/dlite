@@ -152,3 +152,38 @@ def test_get_range_backs_off_and_retries_on_throttling(monkeypatch: pytest.Monke
     assert ecmwf.get_range("https://example.invalid/f.grib2", (10, 19)) == b"ok"
     assert calls == ["bytes=10-19"] * 3
     assert sleeps == [1.0, 2.0]
+
+
+def test_get_range_paces_requests_and_caps_backoff(monkeypatch: pytest.MonkeyPatch) -> None:
+    clock, sleeps, codes = [100.0], [], [503] * 6 + [200]
+
+    class Response:
+        def __enter__(self) -> "Response":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def read(self) -> bytes:
+            return b"ok"
+
+    def urlopen(request: Any, timeout: float) -> Response:
+        code = codes.pop(0)
+        if code != 200:
+            raise urllib.error.HTTPError(request.full_url, code, "Slow Down", {}, None)  # type: ignore[arg-type]
+        return Response()
+
+    def sleep(seconds: float) -> None:
+        sleeps.append(seconds)
+        clock[0] += seconds
+
+    monkeypatch.setattr(ecmwf.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(ecmwf.time, "sleep", sleep)
+    monkeypatch.setattr(ecmwf.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(ecmwf, "_last_request", 0.0)
+
+    assert ecmwf.get_range("https://example.invalid/a") == b"ok"  # 6 throttles, then ok
+    assert sleeps == [1.0, 2.0, 4.0, 8.0, 16.0, 32.0]
+    codes.append(200)
+    ecmwf.get_range("https://example.invalid/b")  # immediately after: paced
+    assert sleeps[-1] == ecmwf.MIN_INTERVAL_S
