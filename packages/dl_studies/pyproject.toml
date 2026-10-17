@@ -3,7 +3,12 @@ name = "dl-studies"
 version = "0.0.0"
 description = "Scenario YAML to runs, charts and report; run manifests."
 requires-python = ">=3.12,<3.13"
-dependencies = ["dl-revenue", "pydantic>=2.11", "pyyaml>=6"]
+dependencies = [
+    "dl-revenue",
+    "openpyxl>=3.1.5",
+    "pydantic>=2.11",
+    "pyyaml>=6",
+]
 
 [build-system]
 requires = ["hatchling"]
