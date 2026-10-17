@@ -1,4 +1,4 @@
-.PHONY: install check fmt lint typecheck imports test db-up db-down
+.PHONY: install check fmt lint typecheck imports test db-up db-down migrate
 
 install:
 	uv sync --frozen
@@ -23,3 +23,6 @@ db-up:
 
 db-down:
 	docker compose down
+
+migrate:
+	uv run --frozen python -m dl_data.db upgrade

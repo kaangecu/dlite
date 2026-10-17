@@ -16,6 +16,23 @@ jobs:
   check:
     name: check
     runs-on: ubuntu-24.04
+    # Throwaway test database, same image as docker-compose.yml; slow DB tests run against it.
+    services:
+      db:
+        image: timescale/timescaledb:2.22.1-pg17
+        env:
+          POSTGRES_USER: dlite
+          POSTGRES_PASSWORD: dlite
+          POSTGRES_DB: dlite
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dlite"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://dlite:dlite@localhost:5432/dlite
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
