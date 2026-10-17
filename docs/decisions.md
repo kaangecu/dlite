@@ -7,6 +7,7 @@ Each row says what was decided, why, and where it landed. Todos are open follow-
 
 | Date | Topic | Decision | Why | Landed in |
 | --- | --- | --- | --- | --- |
+| 2026-10-17 | ECMWF download pacing (#25) | Pace requests to about 2/s and back off 1-32 s (capped at 60 s, honouring Retry-After) | Both ECMWF endpoints throttled bursts; with pacing the 2026-10-17 00z run downloaded live in 214 s and passed the contract. Decided by: recommended option, pre-approved by Kaan (2026-10-17). | PR #57 |
 | 2026-10-17 | Intraday uplift (#22 part 2) | Parked: no public, citable source for an intraday-vs-DA uplift factor was found (EPEX intraday data is licensed). Needs a sourced figure from the partner | The ticket asks for a "documented, sourced factor"; inventing one would not be bank-grade. Decided by: recommended option, pre-approved by Kaan (2026-10-17). | — |
 | 2026-10-17 | aFRR headroom (#22) | `afrr_duration_h = 4.0` (full activation for the whole 4-hour product) until the German TSOs' PQ value for storage is verified | No verifiable German PQ figure found; the worst case never overstates revenue. Partner to replace. Decided by: recommended option, pre-approved by Kaan (2026-10-17). | PR #59 |
 | 2026-10-17 | FCR headroom (#22) | `fcr_duration_h = 0.5` (30 min), sensitivity 0.25 h | SO GL Art. 156(10): 15-30 min; the CE value is pending at ACER (referred 7 July 2026), so the conservative bound. Decided by: recommended option, pre-approved by Kaan (2026-10-17). | PR #59 |
@@ -37,7 +38,7 @@ Each row says what was decided, why, and where it landed. Todos are open follow-
 - [ ] **Ask the TSOs for permission** to reuse regelleistung.net FCR/aFRR results in client studies (user sends; contact via the imprint above). Flip the licence row once granted in writing.
 - [ ] **Record ENTSO-E fixtures** for 2025-10-08 (user, command in the #16 thread).
 - [ ] Low priority: **versioned raw partitions** (`raw/<source>/<series>/date=…/fetched_at=…/data.parquet`) so SMARD's after-the-fact load revisions are kept; today the raw lake keeps one immutable file per day (#6). The curated side already handles revisions (#11, PR #55).
-- [ ] **ECMWF live check** (#25): data.ecmwf.int (429) and the AWS mirror (503) throttle the founder Mac's IP; rerun the live fetch from CI or another network before relying on PR #57.
+- [x] **ECMWF live check** (#25): done 2026-10-17 with pacing (PR #57): 1,966,356 cells in 214 s, 6.0 MB/day.
 - [ ] **Parked, needs the user or infra** (2026-10-17):
   - #15 PyPSA-Eur baseline, #18 dispatch model, #19 back-test, #29 job queue, #32 method doc, #33 Monte Carlo: chain on #4 (Hetzner IaC, infra, off-limits without the user).
   - #16 ENTSO-E ingest (and #25's ENTSO-E forecast part): waits for `scripts/record_entsoe_fixtures.sh 2025-10-08` on the founder Mac.
