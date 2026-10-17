@@ -38,4 +38,11 @@ Each row says what was decided, why, and where it landed. Todos are open follow-
 - [ ] **Record ENTSO-E fixtures** for 2025-10-08 (user, command in the #16 thread).
 - [ ] Low priority: **versioned raw partitions** (`raw/<source>/<series>/date=…/fetched_at=…/data.parquet`) so SMARD's after-the-fact load revisions are kept; today the raw lake keeps one immutable file per day (#6). The curated side already handles revisions (#11, PR #55).
 - [ ] **ECMWF live check** (#25): data.ecmwf.int (429) and the AWS mirror (503) throttle the founder Mac's IP; rerun the live fetch from CI or another network before relying on PR #57.
+- [ ] **Parked, needs the user or infra** (2026-10-17):
+  - #15 PyPSA-Eur baseline, #18 dispatch model, #19 back-test, #29 job queue, #32 method doc, #33 Monte Carlo: chain on #4 (Hetzner IaC, infra, off-limits without the user).
+  - #16 ENTSO-E ingest (and #25's ENTSO-E forecast part): waits for `scripts/record_entsoe_fixtures.sh 2025-10-08` on the founder Mac.
+  - #17 part 2 (NTCs, fuel and CO2 prices): flow-based Core borders and licensed fuel/CO2 price sources are a method call for the partner.
+  - #22 part 2 (intraday uplift): needs a sourced factor from the partner.
+  - #28 nightly regression job: a CI edit (Safety list: ask first).
+  - #30 Quarto report: needs the Quarto CLI installed on the Mac (outside the repo).
 - [ ] Optional: import-linter `forbidden` contract for `highspy` instead of the AST test (#41, needs a `pyproject.toml` edit); `types-PyYAML` instead of two `type: ignore` (#44, #46).
